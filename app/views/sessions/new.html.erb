@@ -1,0 +1,77 @@
+<%# Estrutura principal com fundo escuro e centralização %>
+<div class="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+  
+  <%# Cartão de Login centralizado, escuro e estilizado %>
+  <div class="w-full max-w-sm mx-auto bg-gray-800 shadow-2xl shadow-indigo-900/50 rounded-xl p-8 sm:p-10 border border-gray-700 text-gray-100">
+
+    <%# Tratamento de Mensagens %>
+    <% if alert = flash[:alert] %>
+      <div class="py-3 px-4 bg-red-700/30 border border-red-500 text-red-300 font-medium rounded-lg mb-6" role="alert">
+        <%= alert %>
+      </div>
+    <% end %>
+
+    <% if notice = flash[:notice] %>
+      <div class="py-3 px-4 bg-green-700/30 border border-green-500 text-green-300 font-medium rounded-lg mb-6" role="alert">
+        <%= notice %>
+      </div>
+    <% end %>
+
+    <h1 class="font-bold text-4xl text-indigo-400 text-center mb-8">
+      Acessar Conta
+    </h1>
+
+    <%# O Formulario usa o URL: session_url, conforme seu original %>
+    <%= form_with url: session_url, class: "contents" do |form| %>
+      
+      <%# Campo de E-mail %>
+      <div class="mb-4">
+        <%= form.label :email_address, "Email", class: "block text-sm font-medium text-gray-300 mb-1" %>
+        <%= form.email_field :email_address, 
+              required: true, 
+              autofocus: true, 
+              autocomplete: "username", 
+              placeholder: "Digite seu email...", 
+              value: params[:email_address], 
+              class: "w-full p-3 border border-gray-600 bg-gray-700 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-200 shadow-inner" %>
+      </div>
+
+      <%# Campo de Senha %>
+      <div class="mb-6">
+        <%= form.label :password, "Senha", class: "block text-sm font-medium text-gray-300 mb-1" %>
+        <%= form.password_field :password, 
+              required: true, 
+              autocomplete: "current-password", 
+              placeholder: "••••••••", 
+              maxlength: 72, 
+              class: "w-full p-3 border border-gray-600 bg-gray-700 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-200 shadow-inner" %>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        
+        <%# Botão de Login %>
+        <div class="order-2 sm:order-1 w-full sm:w-auto">
+          <%= form.submit "Entrar", 
+                class: "w-full sm:w-auto bg-indigo-600 text-white font-extrabold py-3 px-6 rounded-lg hover:bg-indigo-700 transition duration-300 shadow-lg shadow-indigo-500/30 transform hover:scale-[1.01] cursor-pointer" %>
+        </div>
+
+        <%# Link "Forgot password?" %>
+        <div class="order-1 sm:order-2 text-sm text-center sm:text-right">
+          <%= link_to "Esqueceu a senha?", new_password_path, 
+                class: "text-indigo-400 font-medium hover:text-indigo-300 hover:underline transition duration-150" %>
+        </div>
+      </div>
+    <% end %>
+
+    <%# <--- NOVO BLOCO AQUI --- > %>
+    <hr class="my-8 border-gray-700">
+    <div class="text-center text-sm">
+      <p class="text-gray-400">
+        Não tem uma conta? 
+        <%= link_to "Crie seu acesso agora", new_user_path, 
+              class: "text-amber-400 font-semibold hover:text-amber-300 hover:underline transition duration-150" %>
+      </p>
+    </div>
+    <%# <--- FIM DO NOVO BLOCO --- > %>
+  </div>
+</div>

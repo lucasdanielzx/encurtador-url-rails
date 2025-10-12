@@ -1,0 +1,124 @@
+<%# Estrutura principal em modo Dark Mode %>
+<div class="min-h-screen bg-gray-900 text-gray-100 p-4 sm:p-8">
+
+  <%# Cartão principal em cor escura e arredondado %>
+  <div class="max-w-4xl mx-auto bg-gray-800 shadow-2xl shadow-indigo-900/50 rounded-2xl p-6 sm:p-10 border border-gray-700">
+
+    <h1 class="text-4xl sm:text-5xl font-extrabold mb-8 text-indigo-400 text-center tracking-tight">
+      🔗 Encurtador
+    </h1>
+    
+    <%# Container para as abas. 'currentTab' é o estado inicial. %>
+    <div x-data="{ currentTab: '<%= flash[:notice] || @link.errors.any? ? 'shorten' : 'myLinks' %>' }">
+      
+      <%# Navegação das Abas %>
+      <div class="mb-8 border-b border-gray-700">
+        <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+          
+          <button @click="currentTab = 'shorten'"
+                  :class="{ 'border-indigo-500 text-indigo-400': currentTab === 'shorten', 'border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-500': currentTab !== 'shorten' }"
+                  class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-lg transition duration-200">
+            Encurtar Link
+          </button>
+          
+          <button @click="currentTab = 'myLinks'"
+                  :class="{ 'border-indigo-500 text-indigo-400': currentTab === 'myLinks', 'border-transparent text-gray-400 hover:text-gray-300 hover:border-gray-500': currentTab !== 'myLinks' }"
+                  class="whitespace-nowrap py-3 px-1 border-b-2 font-medium text-lg transition duration-200">
+            Meus Links
+            <% if @links.any? %>
+                <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-indigo-600 text-white">
+                    <%= @links.count %>
+                </span>
+            <% end %>
+          </button>
+        </nav>
+      </div>
+      
+      <%# Tratamento de mensagens (Sucesso) %>
+      <% if flash[:notice] %>
+        <div class="bg-green-700/30 border border-green-500 text-green-300 px-4 py-3 rounded-lg relative mb-6 font-medium" role="alert">
+          <%= flash[:notice] %>
+        </div>
+      <% end %>
+
+      <%# ---------------------------------------------------- %>
+      <%# ABA 1: ENCURTAR LINK %>
+      <%# ---------------------------------------------------- %>
+      <div x-show="currentTab === 'shorten'" class="space-y-6">
+        <h2 class="text-2xl font-bold text-gray-100 mb-6">Pronto para Encurtar?</h2>
+
+        <%= form_with(model: @link, local: true) do |form| %>
+          
+          <%# Tratamento de Erros (Falha) %>
+          <% if @link.errors.any? %>
+            <div class="bg-red-700/30 border border-red-500 text-red-300 px-4 py-3 rounded-lg relative mb-6">
+              <h2 class="font-bold mb-1">
+                <%= pluralize(@link.errors.count, "erro") %> impediu a criação do link:
+              </h2>
+              <ul class="list-disc list-inside text-sm">
+                <% @link.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <%# Campos do Formulário: Flex para alinhar o input e o botão %>
+          <div class="flex flex-col lg:flex-row gap-4 items-end">
+            <div class="flex-grow w-full">
+              <%= form.label :original_url, "URL para encurtar:", class: "block text-base font-semibold text-gray-300 mb-2" %>
+              <%= form.text_field :original_url, 
+                    placeholder: "Insira sua URL longa aqui (ex: https://dominio.com/caminho/muito/longo)...", 
+                    class: "w-full p-4 border border-gray-600 bg-gray-700 text-white rounded-xl focus:ring-4 focus:ring-indigo-500/50 focus:border-indigo-500 transition duration-200 text-lg shadow-inner shadow-black/50" %>
+            </div>
+
+            <%= form.submit "Encurtar URL", 
+                  class: "w-full lg:w-auto bg-indigo-600 text-white font-extrabold py-4 px-10 rounded-xl hover:bg-indigo-700 transition duration-300 shadow-xl shadow-indigo-500/30 transform hover:scale-[1.02] cursor-pointer text-lg" %>
+          </div>
+        <% end %>
+      </div>
+
+      <%# ---------------------------------------------------- %>
+      <%# ABA 2: MEUS LINKS - CLIQUE REMOVIDO %>
+      <%# ---------------------------------------------------- %>
+      <div x-show="currentTab === 'myLinks'" class="space-y-6">
+        <h2 class="text-2xl font-bold text-gray-100 mb-6">Seus Links Encurtados</h2>
+
+        <% if @links.any? %>
+          <div class="overflow-x-auto shadow-xl ring-1 ring-gray-700 rounded-xl">
+            <table class="min-w-full divide-y divide-gray-700">
+              <thead class="bg-gray-700">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">URL Original</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Link Curto</th>
+                  <%# CLIQUE REMOVIDO: <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Cliques</th> %>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-700 bg-gray-800">
+                <% @links.each do |link| %>
+                  <tr class="hover:bg-gray-700/50 transition duration-150">
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400 max-w-xs truncate" title="<%= link.original_url %>">
+                      <%= link_to truncate(link.original_url, length: 50), link.original_url, target: "_blank", class: "hover:underline text-gray-400" %>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-base font-medium">
+                      <%= link_to short_url(link.short_code), short_url(link.short_code), target: "_blank", class: "text-amber-400 hover:text-amber-300 font-mono transition duration-150" %>
+                    </td>
+                    <%# CLIQUE REMOVIDO: <td class="px-6 py-4 whitespace-nowrap text-lg font-extrabold text-indigo-400"> %>
+                    <%# CLIQUE REMOVIDO:   <%= link.clicks_count %>
+                    <%# CLIQUE REMOVIDO: </td> %>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <p class="text-gray-400 italic p-6 bg-gray-700 border border-gray-600 rounded-lg text-center">
+            Nenhum link encurtado ainda. Encurte um na aba **"Encurtar Link"**!
+          </p>
+        <% end %>
+      </div>
+      
+    </div>
+    
+  </div>
+</div>

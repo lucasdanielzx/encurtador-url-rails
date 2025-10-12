@@ -1,0 +1,81 @@
+<%# Estrutura principal com fundo escuro e centralização %>
+<div class="min-h-screen bg-gray-900 flex items-center justify-center p-4">
+
+  <%# Cartão de Registro centralizado, escuro e estilizado %>
+  <div class="w-full max-w-sm mx-auto bg-gray-800 shadow-2xl shadow-indigo-900/50 rounded-xl p-8 sm:p-10 border border-gray-700 text-gray-100">
+
+    <h2 class="text-3xl font-extrabold text-indigo-400 text-center mb-6">
+      Crie Sua Conta
+    </h2>
+    <p class="text-center text-gray-400 mb-8">
+      Junte-se a nós e comece a encurtar seus links em segundos.
+    </p>
+
+    <%# Tratamento de Erros %>
+    <%# Este bloco de erros usa a variável @user inicializada no UsersController#new %>
+    <% if @user.errors.any? %>
+      <div class="bg-red-700/30 border border-red-500 text-red-300 px-4 py-3 rounded-lg relative mb-6">
+        <h2 class="font-bold mb-1">
+          <%= pluralize(@user.errors.count, "erro") %> impediu o registro:
+        </h2>
+        <ul class="list-disc list-inside text-sm">
+          <% @user.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%# FORMULÁRIO: Aponta para users_path (a ação create) %>
+    <%= form_with(model: @user, url: users_path, data: { turbo: false }) do |form| %>
+      
+      <%# Campo de E-mail %>
+      <div class="mb-4">
+        <%= form.label :email_address, "Email", class: "block text-sm font-medium text-gray-300 mb-1" %>
+        <%= form.email_field :email_address, 
+              required: true, 
+              autofocus: true, 
+              autocomplete: "email", 
+              placeholder: "seu@email.com",
+              class: "w-full p-3 border border-gray-600 bg-gray-700 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-200 shadow-inner" %>
+      </div>
+
+      <%# Campo de Senha %>
+      <div class="mb-4">
+        <%= form.label :password, "Senha", class: "block text-sm font-medium text-gray-300 mb-1" %>
+        <%= form.password_field :password, 
+              required: true, 
+              autocomplete: "new-password",
+              placeholder: "•••••••• (mínimo 8 caracteres)",
+              class: "w-full p-3 border border-gray-600 bg-gray-700 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-200 shadow-inner" %>
+      </div>
+      
+      <%# Campo de Confirmação de Senha %>
+      <div class="mb-6">
+        <%= form.label :password_confirmation, "Confirme a Senha", class: "block text-sm font-medium text-gray-300 mb-1" %>
+        <%= form.password_field :password_confirmation, 
+              required: true, 
+              autocomplete: "new-password",
+              placeholder: "••••••••",
+              class: "w-full p-3 border border-gray-600 bg-gray-700 text-white rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition duration-200 shadow-inner" %>
+      </div>
+
+      <%# Botão de Registro %>
+      <div class="actions">
+        <%= form.submit "Registrar", 
+              class: "w-full bg-amber-600 text-white font-extrabold py-3 px-4 rounded-lg hover:bg-amber-700 transition duration-300 shadow-lg shadow-amber-500/30 transform hover:scale-[1.01] cursor-pointer" %>
+      </div>
+    <% end %>
+
+    <%# Link para Login %>
+    <hr class="my-8 border-gray-700">
+    <div class="text-center text-sm">
+      <p class="text-gray-400">
+        Já possui uma conta? 
+        <%= link_to "Acesse sua conta", new_session_path, 
+              class: "text-indigo-400 font-semibold hover:text-indigo-300 hover:underline transition duration-150" %>
+      </p>
+    </div>
+
+  </div>
+</div>

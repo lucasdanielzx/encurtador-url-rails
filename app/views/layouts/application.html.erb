@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Seu Encurtador</title>
+  <script src="https://cdn.tailwindcss.com"></script> 
+  
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body>
+  <%= yield %>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <% if Current.user %>
+  <div class="absolute top-4 right-4 sm:top-6 sm:right-6">
+    <%# Link para Sair (Sign Out) %>
+    <%= link_to "Sair", 
+                session_path, # Rota padrão para deletar a sessão
+                data: { 
+                  turbo_method: :delete, # Usa o método DELETE para deslogar
+                  turbo_confirm: "Tem certeza que deseja sair?" # Confirmação antes de sair
+                }, 
+                class: "bg-red-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-700 transition duration-300 shadow-md transform hover:scale-105" %>
+  </div>
+<% end %>
+</body>
+</html>
